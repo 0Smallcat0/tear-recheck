@@ -1,6 +1,6 @@
 # Compensating a weak arm: scale all six axes together
 
-[TeAR](https://github.com/somsagar07/TAM) corrects the commands of a frozen robot policy when heat, current or low voltage weakens the arm. Its training targets, and the inverse it is compared with, divide each command by the remaining capacity and cut every axis at its limit. Scaling all six motion axes by one common factor instead raises success from 43.3% to 59.8% for TeAR and from 38.8% to 61.2% for the inverse. Both improve on every one of 16 capacity curves. For TeAR only the training target changes.
+[TeAR](https://github.com/somsagar07/TeAR-Telemetry-Aware-Action-Rectification) corrects the commands of a frozen robot policy when heat, current or low voltage weakens the arm. Its training targets, and the inverse it is compared with, divide each command by the remaining capacity and cut every axis at its limit. Scaling all six motion axes by one common factor instead raises success from 43.3% to 59.8% for TeAR and from 38.8% to 61.2% for the inverse. Both improve on every one of 16 capacity curves. TeAR itself stays as released; only its training targets change.
 
 ![Success rate with each axis cut at its limit and with all six axes scaled together, on new and on the paper's capacity curves](figure.png)
 
@@ -28,7 +28,7 @@ The method is from S. Sagar and R. Senanayake, "Test-Time Adaptation of Manipula
 - Inverse with the assumed capacity: +29.5 points [24.1, 34.4], p = 0.008.
 - TeAR: +21.5 points [16.5, 25.3], p = 0.008. The three trainings with the released targets reach 42.2%, 43.6% and 44.1% over all curves, the three with the new targets 59.1%, 61.8% and 58.6%.
 - Inverse with the true capacity: +12.2 points [6.7, 19.2], p = 0.008.
-- **It is the shape of the motion, not the lower speed.** The released inverse, shrunk at every step to the length of the scaled command, reaches 39.8%.
+- **It is the proportion of the axes, not the lower speed.** The released inverse, shrunk at every step to the length of the scaled command, reaches 39.8%.
 - **It is the scaling, not the capacity values.** The released targets take the capacity per joint, the scaled ones as in the simulator. With the simulator's values and each axis cut, TeAR reaches 44.2%; scaling adds +19.5 points on the new curves [15.0, 23.0], p = 0.008.
 - **It holds with the paper's input noise.** The Can adapter of the paper was trained with noise on its inputs. With that noise, three trainings each, Can goes from 20.8% to 57.1%, better on all 16 curves.
 - With a healthy arm no method changes the result (91.1% for all).
@@ -45,7 +45,9 @@ Where the arm is barely weakened, correcting for a capacity that is assumed too 
 
 ## Why cutting each axis hurts
 
-Say the policy asks for 0.6 to the right and 0.2 down, and the assumed capacity is 0.4. The division gives 1.5 and 0.5. Cut at 1, the command becomes 1.0 and 0.5: the arm now moves down half as fast as sideways instead of a third. Translation and rotation lose their proportion in the same way. A common factor gives 1.0 and 0.33, which is the motion the policy asked for. Keeping only the translation in proportion does not help (38% in the trial run); all six axes have to be scaled together.
+Say the policy asks for a move of 0.6 to the right and a turn of 0.2, and the assumed capacity is 0.4. The division gives 1.5 and 0.5. Cut at 1, the command becomes 1.0 and 0.5: the gripper now turns half as fast as it moves instead of a third, and move and turn no longer end together. A common factor gives 1.0 and 0.33, the motion the policy asked for, only slower.
+
+The direction of the move alone is not the cause: cutting changes it little (mean cosine 98%), and scaling translation and rotation each by a factor of its own did not help (38% in the trial run). All six axes have to stay in proportion.
 
 ## The change
 
