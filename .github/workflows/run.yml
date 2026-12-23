@@ -6,7 +6,7 @@ on:
       tasks: {default: '["lift","can","square"]'}
       episodes: {default: '5'}
       extra: {default: '', description: 'more arguments for run_cell.py'}
-env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', MUJOCO_GL: 'disable', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
+env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
 jobs:
   cell:
     runs-on: ubuntu-24.04

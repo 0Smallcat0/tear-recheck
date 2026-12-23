@@ -1,6 +1,7 @@
 #!/bin/bash
 # setup.sh <task>: the lab's code at one fixed commit, its simulator versions, the released robomimic policy
 set -e
+sudo apt-get -qq update && sudo apt-get -qq install -y libegl1 libosmesa6 > /dev/null
 pip install -q "torch==2.5.1" "torchvision==0.20.1" --index-url https://download.pytorch.org/whl/cpu
 pip install -q numpy==1.26.4 robosuite==1.4.1 mujoco==3.6.0 "gymnasium<1" h5py scipy tqdm imageio imageio-ffmpeg matplotlib psutil termcolor
 pip install -q --no-deps robomimic==0.3.0 tensorboardX protobuf packaging
