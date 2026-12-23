@@ -21,4 +21,6 @@ Results on the eight new curves alone and on each task are reported as well, wha
 - New control `same_size`: the assumed inverse, cut axis by axis as released, then shrunk at every step to the length of the `keep6` command. It shows whether `keep6` helps by the shape of the motion or only by being slower.
 - New control for question 2: TeAR trained with `group` targets (the axis-by-axis inverse with the same capacity values as the `keep6` targets). The released targets use capacities per joint, so `released` against `keep6` alone changes two things. Three training seeds as well. Each training seed is also reported alone.
 
+**Added after the results of questions 1 and 2 were read (23 December 2026).** The paper's Can adapter was trained with `--sft-input-noise 0.15`, which the runs above leave out. Can is where the two targets differ most, so both TeAR versions are trained again on Can with this noise, three training seeds each, and tested on the same episodes.
+
 **Expected.** 1: a gain of about 10 points against both, mostly from Can, and a small loss against the assumed inverse on Lift. With curves much milder than assumed (`q` above 0.6), a loss against the frozen policy. 2: open; no trial run was made.

@@ -10,6 +10,8 @@ for x in ("lab", "task", "labels", "ckpt", "demos", "out"):
 ap.add_argument("--steps", default="30000")
 ap.add_argument("--seed", default="42")
 a = ap.parse_args()
+noise = ["--sft-input-noise", "0.15"] if a.labels.endswith("_noise") else []     # the paper's BC-Can adapter used it
+a.labels = a.labels.removesuffix("_noise")
 a.ckpt, a.demos, a.out = map(os.path.abspath, (a.ckpt, a.demos, a.out))
 os.chdir(a.lab)
 sys.path.insert(0, os.getcwd())
@@ -33,5 +35,5 @@ sys.argv = [f, "--task-name", {"lift": "Lift", "can": "PickPlaceCan", "square": 
             "--base-ckpt", a.ckpt, "--demo-hdf5", a.demos, "--adapter-class", "tambot", "--hidden", "128",
             "--tam-n-layers", "3", "--tam-n-heads", "4", "--alpha", "0.30", "--tam-gamma-range", "0.50",
             "--gate-shape", "smoothstep", "--sft-steps", a.steps, "--batch-size", "256", "--seed", a.seed,
-            "--skip-rl", "--output-dir", a.out]
+            "--skip-rl", "--output-dir", a.out, *noise]
 exec(compile(src, f, "exec"), {"__name__": "__main__", "__file__": os.path.abspath(f), "LABELS": a.labels})
