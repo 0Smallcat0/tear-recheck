@@ -1,0 +1,36 @@
+name: run
+on:
+  workflow_dispatch:
+    inputs:
+      seeds: {description: 'JSON list', required: true}
+      tasks: {default: '["lift","can","square"]'}
+      episodes: {default: '5'}
+      extra: {default: '', description: 'more arguments for run_cell.py'}
+env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', MUJOCO_GL: 'disable', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
+jobs:
+  cell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(inputs.tasks) }}
+        seed: ${{ fromJSON(inputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.10"}
+      - run: bash setup.sh ${{ matrix.task }}
+      - run: |
+          N=${{ matrix.task }}-${{ matrix.seed }}
+          i=0
+          for c in "-1 0 1" "2 3" "4 5" "6 7"; do
+            python run_cell.py --lab /tmp/tam --task ${{ matrix.task }} --ckpt /tmp/${{ matrix.task }}.pth --seed ${{ matrix.seed }} --episodes ${{ inputs.episodes }} --curves $c ${{ inputs.extra }} --out $N-$i.jsonl > $N-$i.log 2>&1 &
+            P="$P $!"; i=$((i+1))
+          done
+          for x in $P; do wait $x || BAD=1; done
+          tail -n 15 *.log
+          test -z "$BAD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.task }}-${{ matrix.seed }}", path: "*.jsonl"}
