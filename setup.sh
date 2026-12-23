@@ -14,3 +14,4 @@ for x in "$1.pth https://github.com/0Smallcat0/tear-recheck/releases/download/ro
   set -- "$1" $x; curl -sfL --retry 5 -o /tmp/$2 $3; set -- "$1"
 done
 sha256sum /tmp/$1.pth /tmp/$1.hdf5
+python convert.py /tmp/$1.pth
