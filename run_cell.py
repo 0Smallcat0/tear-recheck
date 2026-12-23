@@ -30,7 +30,8 @@ from tam_v2.curve_sampler import sample_curve_set
 from thermal_adapters.checkpoint import load_adapter
 
 HORIZON = dict(lift=250, can=400, square=400)[a.task]
-CURVES = sample_curve_set(8, seed=20260909, families=["linear", "exponential", "sigmoid", "polynomial"], wide=True)
+# 0-7: the curves of the paper's mismatch study; 8-15: eight new ones from the same sampler
+CURVES = [c for s in (20260909, 20261223) for c in sample_curve_set(8, seed=s, families=["linear", "exponential", "sigmoid", "polynomial"], wide=True)]
 
 
 def keep(action, q, groups=((0, 3), (3, 6))):
@@ -101,7 +102,7 @@ with open(a.out, "w") as f:
         for condition in (["healthy"] if curve < 0 else a.conditions):
             for ep in range(a.episodes):
                 starts = set()
-                for method in (["base"] if curve < 0 else a.methods + list(a.adapters)):
+                for method in a.methods + list(a.adapters):
                     t = time.time()
                     r = episode(method, condition, curve, ep)
                     starts.add(r["start"])

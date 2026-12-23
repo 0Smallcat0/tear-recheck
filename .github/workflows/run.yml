@@ -6,8 +6,10 @@ on:
       tasks: {default: '["lift","can","square"]'}
       episodes: {default: '5'}
       extra: {default: '', description: 'more arguments for run_cell.py'}
-      adapters: {default: '', description: 'label sets of trained adapters, e.g. released keep'}
-env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
+      adapter_runs: {default: '', description: 'ids of train runs whose adapters are tested as well'}
+      labels: {default: 'released|keep6', description: 'which of their label sets'}
+env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', GH_TOKEN: '${{ github.token }}', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
+permissions: {contents: read, actions: read}
 jobs:
   cell:
     runs-on: ubuntu-24.04
@@ -25,9 +27,13 @@ jobs:
       - run: |
           N=${{ matrix.task }}-${{ matrix.seed }}
           A=""
-          for l in ${{ inputs.adapters }}; do A="$A tear_$l=adapters/${{ matrix.task }}-$l"; done
+          for r in ${{ inputs.adapter_runs }}; do gh run download $r -p "adapter-${{ matrix.task }}-*" -D adapters/$r; done
+          for f in $(find adapters -name sft_adapter.pt 2>/dev/null | grep -E -- "-(${{ inputs.labels }})(-[0-9]+)?/sft_adapter.pt"); do
+            d=$(dirname $f); n=$(basename $d); A="$A tear_${n#${{ matrix.task }}-}=$d"
+          done
+          echo "adapters: $A"
           i=0
-          for c in "-1 0 1" "2 3" "4 5" "6 7"; do
+          for c in "-1 0 1 2 3" "4 5 6 7" "8 9 10 11" "12 13 14 15"; do
             python run_cell.py --lab /tmp/tam --task ${{ matrix.task }} --ckpt /tmp/${{ matrix.task }}.pth --seed ${{ matrix.seed }} --episodes ${{ inputs.episodes }} --curves $c ${{ inputs.extra }} ${A:+--adapters $A} --out $N-$i.jsonl > $N-$i.log 2>&1 &
             P="$P $!"; i=$((i+1))
           done
