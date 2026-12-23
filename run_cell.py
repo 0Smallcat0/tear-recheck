@@ -76,6 +76,7 @@ def episode(method, condition, curve, ep):
         elif method == "keep": act = keep(base, q_assumed)
         elif method == "keep6": act = keep(base, q_assumed, ((0, 6),))
         elif method == "oracle_keep": act = keep(base, q)
+        elif method == "oracle_keep6": act = keep(base, q, ((0, 6),))
         else:
             x = [torch.as_tensor(v, dtype=torch.float32)[None] for v in (base, T, legacy.state_from_obs(obs), C, V)]
             with torch.no_grad():

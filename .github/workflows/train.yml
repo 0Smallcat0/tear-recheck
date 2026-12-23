@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       tasks: {default: '["lift","can","square"]'}
-      labels: {default: '["released","group","keep"]'}
+      labels: {default: '["released","keep6"]'}
+      seeds: {default: '[42,0,1]', description: training seeds}
 env: {CMAKE_POLICY_VERSION_MINIMUM: '3.5', LAB: d5bd21ffe753e8f2e7e1800f641426d3c552f6bb}
 jobs:
   adapter:
@@ -14,11 +15,12 @@ jobs:
       matrix:
         task: ${{ fromJSON(inputs.tasks) }}
         labels: ${{ fromJSON(inputs.labels) }}
+        seed: ${{ fromJSON(inputs.seeds) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.10"}
       - run: bash setup.sh ${{ matrix.task }}
-      - run: python train_adapter.py --lab /tmp/tam --task ${{ matrix.task }} --labels ${{ matrix.labels }} --ckpt /tmp/${{ matrix.task }}.pth --demos /tmp/${{ matrix.task }}.hdf5 --out adapters/${{ matrix.task }}-${{ matrix.labels }}
+      - run: python train_adapter.py --lab /tmp/tam --task ${{ matrix.task }} --labels ${{ matrix.labels }} --ckpt /tmp/${{ matrix.task }}.pth --demos /tmp/${{ matrix.task }}.hdf5 --seed ${{ matrix.seed }} --out adapters/${{ matrix.task }}-${{ matrix.labels }}-${{ matrix.seed }}
       - uses: actions/upload-artifact@v4
-        with: {name: "adapter-${{ matrix.task }}-${{ matrix.labels }}", path: "adapters"}
+        with: {name: "adapter-${{ matrix.task }}-${{ matrix.labels }}-${{ matrix.seed }}", path: "adapters"}

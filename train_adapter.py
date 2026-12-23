@@ -23,8 +23,8 @@ if a.labels != "released":
         for i in range(n):
             q = P.capacity((thermal, current_m, voltage_m), T[i], C[i], V[i])   # capacity as in the simulator
             want = all_actions[i, :6] / np.maximum(q[:6], 0.05)
-            if LABELS == 'keep':
-                for g in (slice(0, 3), slice(3, 6)):
+            if LABELS != 'group':
+                for g in {'keep': (slice(0, 3), slice(3, 6)), 'keep6': (slice(0, 6),)}[LABELS]:
                     want[g] /= max(1.0, np.abs(want[g]).max())
             targets[i, :6] = np.clip(want, -1, 1)
 """
