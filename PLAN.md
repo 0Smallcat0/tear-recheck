@@ -24,3 +24,5 @@ Results on the eight new curves alone and on each task are reported as well, wha
 **Added after the results of questions 1 and 2 were read (23 December 2026).** The paper's Can adapter was trained with `--sft-input-noise 0.15`, which the runs above leave out. Can is where the two targets differ most, so both TeAR versions are trained again on Can with this noise, three training seeds each, and tested on the same episodes.
 
 **Expected.** 1: a gain of about 10 points against both, mostly from Can, and a small loss against the assumed inverse on Lift. With curves much milder than assumed (`q` above 0.6), a loss against the frozen policy. 2: open; no trial run was made.
+
+**Outcome (added 23 December 2026).** Question 1: `keep6` beats the assumed inverse on every curve; it beats the frozen policy on the paper's curves and ties with it on the new ones, so the first criterion is met only in part. Question 2: met, also with `group` targets and with the input noise. Numbers in the [README](README.md).
