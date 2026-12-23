@@ -44,6 +44,13 @@ def keep(action, q, groups=((0, 3), (3, 6))):
     return out
 
 
+def same_size(action, q, inverse):
+    """Control for speed: the released inverse, cut axis by axis, shrunk to the length of the keep6 command."""
+    out = np.asarray(inverse, dtype=np.float64).copy()
+    out[:6] *= np.linalg.norm(keep(action, q, ((0, 6),))[:6]) / max(np.linalg.norm(out[:6]), 1e-12)
+    return out
+
+
 policy, _ = legacy.policy_from_checkpoint(ckpt_path=a.ckpt, device="cpu", verbose=False)
 adapters = {k: load_adapter(f"{v}/sft_adapter.pt", device="cpu", alpha=.3, gamma_range=.75) for k, v in a.adapters.items()}
 env = legacy.suite.make(legacy.TASK_TO_ENV[a.task], robots="Panda",
@@ -76,6 +83,7 @@ def episode(method, condition, curve, ep):
         elif method == "oracle_capacity": act = p.inverse(base, q)
         elif method == "keep": act = keep(base, q_assumed)
         elif method == "keep6": act = keep(base, q_assumed, ((0, 6),))
+        elif method == "same_size": act = same_size(base, q_assumed, p.inverse(base, q_assumed))
         elif method == "oracle_keep": act = keep(base, q)
         elif method == "oracle_keep6": act = keep(base, q, ((0, 6),))
         else:

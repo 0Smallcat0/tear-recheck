@@ -16,4 +16,9 @@ Methods: frozen policy; assumed inverse; `keep6`; both inverses with the true ca
 
 Results on the eight new curves alone and on each task are reported as well, whatever they show.
 
+**Changed after the start, before any result of the main run was read (23 December 2026, after an outside review).**
+- `keep6` was chosen on the paper's eight curves, which are half of the 16. The **main test is therefore the eight new curves alone** (exact sign-flip test, smallest possible p = 0.008), with a 95% bootstrap interval over curves. All 16 curves are the second result.
+- New control `same_size`: the assumed inverse, cut axis by axis as released, then shrunk at every step to the length of the `keep6` command. It shows whether `keep6` helps by the shape of the motion or only by being slower.
+- New control for question 2: TeAR trained with `group` targets (the axis-by-axis inverse with the same capacity values as the `keep6` targets). The released targets use capacities per joint, so `released` against `keep6` alone changes two things. Three training seeds as well. Each training seed is also reported alone.
+
 **Expected.** 1: a gain of about 10 points against both, mostly from Can, and a small loss against the assumed inverse on Lift. With curves much milder than assumed (`q` above 0.6), a loss against the frozen policy. 2: open; no trial run was made.
